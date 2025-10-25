@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="th">
+
+<head>
+
+  <meta charset="utf-8" />
+
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Patient — Appointment</title>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Sarabun:wght@300;400;600&display=swap"
+    rel="stylesheet">
+
+  <link rel="stylesheet" href="patient.css">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
+  <link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+  <script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
+  <script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@5.11.3/locales/th.global.min.js'></script>
+
+  <style>
+    :root {
+      --primary: #93bde3;
+      /* สีฟ้าหลัก */
+      --secondary: #e6f0ff;
+      --text: #333;
+      --text-muted: #6c757d;
+    }
+
+    /* ปรับสไตล์ของ input/select ให้ไม่มีขอบ/พื้นหลังขาว เหมือนรูปที่ 2 */
+    .input-group .input,
+    .input-group select {
+      border: 1px solid #e0e6ed;
+      background-color: #f7f9fc;
+      border-radius: 8px;
+      /* ทำให้มุมโค้งมน */
+      padding: 10px 12px;
+      font-size: 14px;
+      appearance: none;
+      /* ลบสไตล์ Dropdown ดั้งเดิมออก */
+    }
+
+    .input-group .h6 {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+
+    .profile-img:hover {
+      transform: scale(1.05);
+      /* ซูมเล็กน้อยเมื่อชี้เมาส์ */
+    }
+
+    .menu a:hover {
+      background: #f0f5ff;
+      color: #3179d6;
+    }
+
+    .menu a.active {
+      background: #dcecff;
+      /* สีพื้นหลังเมื่อเลือก */
+      color: #3179d6;
+      /* สีข้อความ */
+      font-weight: 600;
+    }
+
+    .menu a.active svg path {
+      stroke: #fff;
+      /* เปลี่ยนสี icon เมื่อ active */
+    }
+
+    body .app-wrap {
+      display: flex;
+      min-height: 100vh;
+    }
+
+
+    /* ---------------- Main Content ---------------- */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 25px 35px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .tab-btn {
+      padding: 9px 30px;
+      border-radius: 15px;
+      border: none;
+      background: #f1f4f8;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn.active {
+      background: #93bde3;
+      color: #fff;
+    }
+
+    /* Tab content */
+    .tab-content {
+      display: none;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+      padding: 25px;
+      height: calc(100vh - 150px);
+      overflow-y: auto;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* ---------------- Inbox layout ---------------- */
+    .inbox {
+      display: flex;
+      gap: 25px;
+      height: 100%;
+    }
+
+    .message-list {
+      width: 40%;
+      border-right: 1px solid #eee;
+      overflow-y: auto;
+      padding-right: 15px;
+    }
+
+    .msg-item {
+      padding: 12px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: #f9fafc;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .msg-item:hover {
+      background: #eef6ff;
+    }
+
+    .msg-item.active {
+      background: #dbeeff;
+    }
+
+    .msg-headline {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .msg-subhead {
+      color: #666;
+      font-size: 14px;
+      margin-top: 2px;
+    }
+
+    .msg-content {
+      color: #888;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .msg-meta {
+      font-size: 12px;
+      color: #aaa;
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .message-detail {
+      flex: 1;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .msg-header strong {
+      font-size: 17px;
+    }
+
+    .msg-header small {
+      display: block;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .msg-time {
+      font-size: 13px;
+      color: #aaa;
+      margin: 12px 0;
+    }
+
+    .msg-body {
+      line-height: 1.6;
+      white-space: pre-wrap;
+      font-size: 14px;
+      background: #f9fafc;
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+
+    /* --------------------------------------------------- */
+    /* CSS จากโค้ดเดิม ที่จำเป็นต้องมี */
+    .h6 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .form .input-group {
+      margin-bottom: 15px;
+    }
+
+    .form .input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e0e6ed;
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 14px;
+      background-color: var(--background-color);
+    }
+
+    .btn.primary {
+      background-color: var(--primary);
+      color: #fff;
+      border: 1px solid var(--primary);
+      cursor: pointer;
+    }
+
+    .btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      text-align: center;
+      text-decoration: none;
+      display: inline-block;
+      transition: background-color 0.2s;
+    }
+
+    /* ---------------------------------------------------- */
+    /* ส่วน CSS สำหรับรูปแบบใหม่ (Grid/Sidebar) */
+    .main-grid {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .col-main {
+      flex: 1;
+      min-width: 380px;
+    }
+
+    .col-sidebar {
+      width: 320px;
+    }
+
+    .day-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .day-buttons .btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      background-color: #eef1f6;
+      color: #555;
+      border: none;
+      font-weight: 500;
+    }
+
+    .day-buttons .btn.active {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    .medicine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .med-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #eee;
+    }
+
+    .med-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .med-info {
+      font-size: 13px;
+      color: #777;
+      margin-top: 8px;
+    }
+
+    /* สไตล์สำหรับปุ่มเลือก (ก่อน/หลังอาหาร) */
+    .input-group-radio button {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      background-color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .input-group-radio button.active {
+      background-color: var(--secondary);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Toggle Switch Styles */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 20px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 20px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked+.slider {
+      background-color: var(--primary);
+    }
+
+    input:checked+.slider:before {
+      transform: translateX(20px);
+    }
+
+    /* ซ่อนส่วนเพิ่มแจ้งเตือนเดิม */
+    #add-form {
+      display: none;
+    }
+
+    /* ปรับสไตล์ของ input/select ให้ไม่มีขอบ/พื้นหลังขาว เหมือนรูปที่ 2 */
+    .input-group .input,
+    .input-group select {
+      border: 1px solid #e0e6ed;
+      background-color: #f7f9fc;
+      border-radius: 8px;
+      /* ทำให้มุมโค้งมน */
+      padding: 10px 12px;
+      font-size: 14px;
+      appearance: none;
+      /* ลบสไตล์ Dropdown ดั้งเดิมออก */
+    }
+
+    .input-group .h6 {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    /* โลโก้ใน sidebar */
+    .logo img {
+      width: 370px;
+      /* ปรับขนาดโลโก้ได้ */
+      height: 370px;
+      object-fit: contain;
+      /* ทำให้รูปไม่บี้ */
+      border-radius: 10px;
+      /* ถ้าอยากให้มีมุมโค้งนิด ๆ */
+    }
+
+    /* โครงสร้างส่วนบนของ sidebar */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      margin-left: 78px;
+      /* ปรับเลขได้ เช่น 10px หรือ 20px */
+      margin-top: 25px;
+    }
+
+    .sub {
+      margin-left: 90px;
+      /* ปรับเลขได้ เช่น 10px หรือ 20px */
+    }
+
+    .actions {
+      padding: 8px 4px;
+      border-radius: 12px;
+      width: fit-content;
+      /* ✅ ให้กว้างเท่าข้อความ */
+      margin-left: auto;
+      /* ✅ ดันให้ไปชิดขวา */
+      font-weight: 500;
+    }
+  </style>
+
+</head>
+<script>
+  // highlight เมนูตามหน้าปัจจุบัน
+  const currentPage = window.location.pathname.split("/").pop(); // เช่น "dashboard.html"
+  const menuLinks = document.querySelectorAll(".menu a");
+
+  menuLinks.forEach(link => {
+    const href = link.getAttribute("href");
+    if (href === currentPage) {
+      link.classList.add("active");
+    }
+  });
+</script>
+
+<body>
+  <div class="app-wrap">
+    <aside class="sidebar card">
+      <div class="brand">
+        <div class="logo">
+          <img src="image/logo.png" alt="HealthConnect Logo">
+        </div>
+      </div>
+      <div class="sub">ผู้ป่วย</div>
+      <nav class="menu" aria-label="Main menu">
+        <a href="dashboard.html"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M3 13h8V3H3v10zM3 21h8v-6H3v6zM13 21h8V11h-8v10zM13 3v6h8V3h-8z" fill="#93BDE3" opacity="0.18" />
+            </svg></span>Dashboard</a>
+        <a href="appointment.html"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M7 10h10M7 14h10M7 6h10" stroke="#93BDE3" stroke-width="1.6" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg></span>Appointment</a>
+        <a href="ehr.html"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M9 3v2M15 3v2M7 9h10" stroke="#93BDE3" stroke-width="1.6" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg></span>EHR Page</a>
+        <a href="messages.html"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="#93BDE3"
+                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg></span> Reminder</a>
+        <a href="profile.html"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM3 21a9 9 0 0 1 18 0" stroke="#93BDE3" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg></span>Profile</a>
+        <a href="#" id="logout-link"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M16 17l5-5-5-5M21 12H9" stroke="#93BDE3" stroke-width="1.6" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg></span>Logout</a>
+      </nav>
+      <div style="flex:1"></div>
+    </aside>
+
+
+    <!-- ✅ ส่วนใหม่ Inbox Layout -->
+    <main class="main">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="reminder-tab">หน้าหลัก</button>
+        <button class="tab-btn" data-tab="inbox-tab">การแจ้งเตือน</button>
+      </div>
+
+      <div class="actions">
+        <div class="card" style="padding:8px 12px;border-radius:12px" id="patient-name">Patient</div>
+      </div>
+
+      <!-- ✅ Reminder Tab -->
+      <div id="reminder-tab" class="tab-content active">
+        <div class="header"></div>
+
+          <div style="display:flex;gap:24px;flex-wrap:wrap">
+
+            <div style="flex:1;min-width:380px">
+              <div class="card" style="padding: 20px; min-height: 480px;">
+
+                <div id="calendar" style="height:400px;"></div>
+
+                <div style="margin-top: 15px;">
+                  <h6 class="h6">เวลา</h6>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn secondary small">08:00</button>
+                    <button class="btn secondary small">09:00</button>
+                    <button class="btn secondary small">10:00</button>
+                    <button class="btn secondary small">11:00</button>
+                    <button class="btn secondary small">13:00</button>
+                    <button class="btn secondary small">14:00</button>
+                    <button class="btn secondary small">15:00</button>
+                    <button class="btn secondary small">16:00</button>
+                    <button class="btn secondary small">17:00</button>
+                    <button class="btn secondary small">18:00</button>
+                    <button class="btn secondary small">19:00</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div style="width:320px">
+              <div class="card" style="padding: 20px;">
+                <h4 style="margin:0 0 15px 0">การนัดหมายแพทย์ออนไลน์</h4>
+                <form id="appt-form-2" class="form">
+
+                  <label class="input-group">
+                    <div class="h6">เลือกจังหวัด</div>
+                    <div class="select-wrapper">
+                      <select class="input">
+                        <option value disabled selected hidden>เลือกจังหวัด</option>
+                        <option>นราธิวาส</option>
+                        <option>ปัตตานี</option>
+                        <option>ยะลา</option>
+                        <option>สงขลา</option>
+                        <option>กรุงเทพมหานคร</option>
+                      </select>
+                    </div>
+                  </label>
+
+                  <label class="input-group">
+                    <div class="h6">เลือกโรงพยาบาล</div>
+                    <div class="select-wrapper">
+                      <select class="input">
+                        <option value disabled selected hidden>เลือกโรงพยาบาล</option>
+                        <option>โรงพยาบาลนราธิวาสราชนครินทร์</option>
+                        <option>โรงพยาบาลราษฎร์นรา</option>
+                        <option>โรงพยาบาลกัลยาณิวัฒนาการุณย์</option>
+                      </select>
+                    </div>
+                  </label>
+
+                  <label class="input-group">
+                    <div class="h6">เลือกแผนก</div>
+                    <div class="select-wrapper">
+                      <select class="input">
+                        <option value disabled selected hidden>เลือกแผนก</option>
+                        <option>อายุรกรรม</option>
+                        <option>สูตินารี</option>
+                        <option>ทั่วไป</option>
+                      </select>
+                    </div>
+                  </label>
+
+                  <label class="input-group">
+                    <div style="font-weight: 600; font-size: 14px; color: var(--text);">ป้อนอาการ</div>
+                    <textarea class="input" rows="4"
+                      style="background-color: #f7f9fc; border: 1px solid #e0e6ed; padding: 12px; height: 120px;"
+                      placeholder="อาการที่ต้องการพบแพทย์"></textarea>
+                  </label>
+
+                  <div style="margin-top:20px">
+                    <div style="font-weight: 600; font-size: 14px; color: var(--text);">
+                      รูปแบบการจอง
+                    </div>
+
+                    <div style="display:flex; gap:8px; margin-top:8px;">
+                      <button type="button" id="hospitalBtn" class="btn secondary"
+                        style="background-color: #e6f0ff; color: var(--primary); border: 1px solid var(--primary); font-weight: 600; padding: 10px 15px; border-radius: 8px;">
+                        โรงพยาบาล
+                      </button>
+
+                      <button type="button" id="onlineBtn" class="btn secondary"
+                        style="background-color: #f7f9fc; color: var(--text-muted); border: 1px solid #e0e6ed; padding: 10px 15px; border-radius: 8px;">
+                        ออนไลน์
+                      </button>
+                    </div>
+
+                    <button id="saveBtn"
+                      style="margin-top:15px; background-color: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600;">
+                      ยืนยันการจอง
+                    </button>
+                  </div>
+
+                  <script>
+                    // โหลดชื่อแพทย์จาก localStorage
+                    const user = JSON.parse(localStorage.getItem('hc_current_user'));
+                    if (!user || user.role !== 'patient') {
+                      // ถ้าไม่ได้ล็อกอิน หรือไม่ใช่ doctor -> กลับหน้า login
+                      window.location.href = 'index.html';
+                    } else {
+                      document.getElementById('patient-name').textContent = user.name || 'Patient';
+                    }
+                    const hospitalBtn = document.getElementById("hospitalBtn");
+                    const onlineBtn = document.getElementById("onlineBtn");
+                    const saveBtn = document.getElementById("saveBtn");
+
+                    let selectedType = "โรงพยาบาล";
+                    let selectedDate = null;
+                    let selectedTime = null;
+
+                    // ✅ ดึงค่าเมื่อเลือกวันที่ในปฏิทิน
+                    document.addEventListener('DOMContentLoaded', function () {
+                      var calendarEl = document.getElementById('calendar');
+                      var calendar = new FullCalendar.Calendar(calendarEl, {
+                        initialView: 'dayGridMonth',
+                        locale: 'th',
+                        height: 'auto',
+                        headerToolbar: { left: 'prev,next today', center: 'title', right: '' },
+                        dateClick: function (info) {
+                          document.querySelectorAll('.fc-daygrid-day').forEach(d => d.style.backgroundColor = '');
+                          info.dayEl.style.backgroundColor = '#fff5cc';
+                          selectedDate = info.dateStr;
+                        }
+                      });
+                      calendar.render();
+                      window.calendar = calendar; // ✅ เพิ่มบรรทัดนี้
+
+                      // ✅ เลือกเวลา
+                      const timeButtons = document.querySelectorAll('.btn.secondary.small');
+                      timeButtons.forEach(btn => {
+                        btn.addEventListener('click', function () {
+                          timeButtons.forEach(b => {
+                            b.style.backgroundColor = '';
+                            b.style.color = '';
+                            b.style.border = '';
+                          });
+                          this.style.backgroundColor = '#e6f0ff';
+                          this.style.color = 'var(--primary)';
+                          this.style.border = '1px solid var(--primary)';
+                          selectedTime = this.textContent.trim();
+                        });
+                      });
+                    });
+
+                    // ✅ เปลี่ยนปุ่มรูปแบบการจอง
+                    function selectType(type) {
+                      selectedType = type;
+                      if (type === "โรงพยาบาล") {
+                        hospitalBtn.style.backgroundColor = "#e6f0ff";
+                        hospitalBtn.style.color = "var(--primary)";
+                        hospitalBtn.style.border = "1px solid var(--primary)";
+                        onlineBtn.style.backgroundColor = "#f7f9fc";
+                        onlineBtn.style.color = "var(--text-muted)";
+                        onlineBtn.style.border = "1px solid #e0e6ed";
+                      } else {
+                        onlineBtn.style.backgroundColor = "#e6f0ff";
+                        onlineBtn.style.color = "var(--primary)";
+                        onlineBtn.style.border = "1px solid var(--primary)";
+                        hospitalBtn.style.backgroundColor = "#f7f9fc";
+                        hospitalBtn.style.color = "var(--text-muted)";
+                        hospitalBtn.style.border = "1px solid #e0e6ed";
+                      }
+                    }
+
+                    hospitalBtn.addEventListener("click", () => selectType("โรงพยาบาล"));
+                    onlineBtn.addEventListener("click", () => selectType("ออนไลน์"));
+
+                    // ✅ เมื่อกด "ยืนยันการจอง"
+                    saveBtn.addEventListener("click", (e) => {
+                      e.preventDefault();
+
+                      const province = document.querySelectorAll("select.input")[0].value;
+                      const hospital = document.querySelectorAll("select.input")[1].value;
+                      const department = document.querySelectorAll("select.input")[2].value;
+                      const symptom = document.querySelector("textarea.input").value.trim();
+
+                      if (!selectedDate || !selectedTime || !province || !hospital || !department || !symptom || !selectedType) {
+                        alert("⚠️ กรุณากรอกข้อมูลให้ครบทุกช่องก่อนยืนยันการจอง");
+                        return;
+                      }
+
+                      const appointment = {
+                        date: selectedDate,
+                        time: selectedTime,
+                        province: province,
+                        hospital: hospital,
+                        department: department,
+                        symptom: symptom,
+                        mode: selectedType,
+                      };
+
+                      // ✅ เก็บข้อมูลทั้งหมดใน localStorage
+                      const existing = JSON.parse(localStorage.getItem("appointments")) || [];
+                      existing.unshift(appointment); // เพิ่มข้อมูลใหม่ไว้ด้านบน
+                      localStorage.setItem("appointments", JSON.stringify(existing));
+
+                      alert("✅ บันทึกการนัดหมายเรียบร้อย!");
+                      window.location.href = "appointment.html"; // กลับไปหน้า dashboard
+                    });
+                  </script>
+
+                </form>
+              </div>
+            </div>
+          </div>
+        
+
+      </div>
+
+      <!-- ✅ Inbox Tab (แทนการแจ้งเตือน) -->
+      <div id="inbox-tab" class="tab-content">
+        <h3 style="margin-bottom:15px;">รายการนัดหมายของคุณ</h3>
+        <div id="appt-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+
+    </main>
+
+    <script src="patient.js"></script>
+
+    <script>
+      document.getElementById('yra').textContent = new Date().getFullYear();
+    </script>
+
+    <script>
+      /* -------------------------- ฟังก์ชันจัดการรายการนัดหมาย -------------------------- */
+      document.addEventListener("DOMContentLoaded", () => {
+        const tabButtons = document.querySelectorAll(".tab-btn");
+        const tabContents = document.querySelectorAll(".tab-content");
+        const apptList = document.getElementById("appt-list");
+
+        // ฟังก์ชันหลักสำหรับโหลด กรอง (ลบของที่ผ่านแล้ว) และบันทึก
+        function loadAndCleanAppointments() {
+          let appointments = JSON.parse(localStorage.getItem("appointments") || "[]");
+          // กำหนดวันที่ปัจจุบัน (เริ่มต้นวัน) สำหรับการเปรียบเทียบ
+          const today = moment().startOf('day');
+
+          // กรองรายการ: เก็บเฉพาะนัดหมายที่มีวันที่เป็นวันปัจจุบันหรืออยู่ในอนาคตเท่านั้น
+          const futureAppointments = appointments.filter(appt => {
+            const apptDate = moment(appt.date, "YYYY-MM-DD");
+            // isSameOrAfter() ตรวจสอบว่า apptDate คือวันนี้ หรือหลังจากวันนี้
+            return apptDate.isSameOrAfter(today, 'day');
+          });
+
+          // หากรายการถูกกรองออกไป ให้บันทึกรายการที่สะอาดแล้วกลับเข้า localStorage
+          if (futureAppointments.length !== appointments.length) {
+            localStorage.setItem("appointments", JSON.stringify(futureAppointments));
+          }
+
+          return futureAppointments;
+        }
+
+        // ฟังก์ชันแสดงรายการนัดหมายใน Inbox พร้อมปุ่มลบ
+        function displayAppointments() {
+          const appointments = loadAndCleanAppointments();
+
+          apptList.innerHTML = "";
+          if (appointments.length === 0) {
+            apptList.innerHTML = "<p style='color:#888'>ยังไม่มีการนัดหมายที่กำลังจะมาถึง</p>";
+            return;
+          }
+
+          appointments.forEach((appt, index) => {
+            const div = document.createElement("div");
+            div.className = "appt-item";
+            div.style.transition = "opacity 0.3s ease, transform 0.3s ease"; // เพื่อให้มีแอนิเมชันลบ
+            // ⚠️ เพิ่ม width: 100% เพื่อขยายเต็มจอ
+            div.innerHTML = `
+ <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fbff;border-radius:12px;padding:12px 16px;box-shadow:0 2px 6px rgba(0,0,0,0.05); width: 100%;">
+ <div style="display:flex;align-items:center;gap:12px;">
+ <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff);display:flex;align-items:center;justify-content:center;font-weight:600;color:#5a8dff;">
+ DR
+ </div>
+ <div>
+ <div style="font-weight:600;color:#333;">${appt.hospital}</div>
+ <div style="color:#666;font-size:14px;">${appt.department} — ${appt.time}, ${appt.date}</div>
+ </div>
+ </div>
+ <div style="display:flex;align-items:center;gap:10px;">
+ <div style="color:#5a8dff;font-weight:500;">${appt.mode}</div>
+ <button class="delete-btn" data-index="${index}" title="ลบรายการนัดหมายนี้"
+ style="background:#ff6b6b;color:white;border:none;border-radius:6px;
+padding:4px 8px;font-size:12px;cursor:pointer;line-height:1;">
+ <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;">
+ <polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+ </svg>
+ </button>
+ </div>
+ </div>
+ `;
+            apptList.appendChild(div);
+          });
+
+          // เรียกใช้ฟังก์ชันผูก Event ให้ปุ่มลบ
+          attachDeleteEvents();
+          updateCalendarEvents(); // อัปเดตปฏิทินเพื่อให้วันที่นัดหมายเก่าหายไปจากปฏิทินด้วย
+        }
+
+        // ฟังก์ชันผูก Event ให้ปุ่มลบ
+        function attachDeleteEvents() {
+          const deleteButtons = apptList.querySelectorAll(".delete-btn");
+          deleteButtons.forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              const i = parseInt(e.currentTarget.dataset.index); // ⚠️ ใช้ currentTarget แทน target
+
+              // 1. ดึงรายการนัดหมายปัจจุบัน (ที่ถูกกรองแล้ว)
+              let appointments = loadAndCleanAppointments();
+
+              const confirmDelete = confirm("ยืนยันว่าต้องการยกเลิก/ลบรายการนัดหมายนี้ใช่ไหม?");
+              if (confirmDelete) {
+                appointments.splice(i, 1); // ลบออกจาก array ตาม index ที่ผูกไว้
+                localStorage.setItem("appointments", JSON.stringify(appointments)); // บันทึกกลับลง localStorage
+
+                // 💫 แอนิเมชัน fade-out ก่อนลบออกจาก DOM
+                const item = e.currentTarget.closest(".appt-item");
+                item.style.opacity = "0";
+                item.style.transform = "translateY(-5px)";
+
+                // ลบออกจาก DOM และโหลดรายการใหม่หลังจากจบแอนิเมชัน
+                setTimeout(() => {
+                  item.remove();
+                  displayAppointments(); // โหลดและแสดงรายการใหม่เพื่อรีเฟรช index
+                }, 300);
+              }
+            });
+          });
+        }
+
+        // ฟังก์ชันอัปเดตปฏิทิน
+        function updateCalendarEvents() {
+          const appointments = loadAndCleanAppointments();
+          if (window.calendar) {
+            window.calendar.removeAllEvents();
+            window.calendar.addEventSource(
+              appointments.map((a) => ({
+                title: `${a.department} (${a.mode})`,
+                start: a.date,
+                description: `${a.hospital} • ${a.time}`,
+              }))
+            );
+          }
+        }
+
+        // จัดการการเปลี่ยนแท็บ
+        tabButtons.forEach(btn => {
+          btn.addEventListener("click", () => {
+            tabButtons.forEach(b => b.classList.remove("active"));
+            tabContents.forEach(tab => tab.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById(btn.dataset.tab).classList.add("active");
+
+            if (btn.dataset.tab === "inbox-tab") {
+              displayAppointments(); // เมื่อเข้าแท็บ "การแจ้งเตือน" ให้แสดงผล
+            } else {
+              updateCalendarEvents(); // เมื่อเข้าแท็บ "หน้าหลัก" ให้อัปเดตปฏิทิน
+            }
+          });
+        });
+
+        // โหลดรายการนัดหมายทันทีเมื่อเปิดหน้า
+        displayAppointments();
+        updateCalendarEvents();
+      });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="th">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Patient — Profile</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Sarabun:wght@300;400;600&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="patient.css">
+  <style>
+    .profile-card {
+      background-color: #fff;
+      border-radius: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 1190px;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .profile-card h2 {
+      font-weight: 600;
+      color: #003366;
+      margin-bottom: 20px;
+    }
+
+    .profile-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background-color: #e0ecf9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+
+    .profile-avatar svg {
+      width: 60px;
+      height: 60px;
+      fill: #7ba8d6;
+    }
+
+    .profile-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .input-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .input-row input,
+    .input-full input {
+      flex: 1;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .input-full {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 5px;
+      color: #093b73;
+    }
+
+    .edit-btn {
+      align-self: flex-end;
+      background-color: #7ba8d6;
+      color: white;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 25px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .edit-btn:hover {
+      background-color: #4a8bd4;
+    }
+
+    .footer {
+      margin-top: 30px;
+      color: #777;
+      font-size: 14px;
+    }
+
+    :root {
+      --primary: #5a8dff;
+      /* สีฟ้าหลัก */
+      --secondary: #e6f0ff;
+      --text: #333;
+      --text-muted: #6c757d;
+    }
+
+    /* ปรับสไตล์ของ input/select ให้ไม่มีขอบ/พื้นหลังขาว เหมือนรูปที่ 2 */
+    .input-group .input,
+    .input-group select {
+      border: 1px solid #e0e6ed;
+      background-color: #f7f9fc;
+      border-radius: 8px;
+      /* ทำให้มุมโค้งมน */
+      padding: 10px 12px;
+      font-size: 14px;
+      appearance: none;
+      /* ลบสไตล์ Dropdown ดั้งเดิมออก */
+    }
+
+    .input-group .h6 {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .profile-img:hover {
+      transform: scale(1.05);
+      /* ซูมเล็กน้อยเมื่อชี้เมาส์ */
+    }
+
+    .menu a:hover {
+      background: #f0f5ff;
+      color: #3179d6;
+    }
+
+    .menu a.active {
+      background: #dcecff;
+      /* สีพื้นหลังเมื่อเลือก */
+      color: #3179d6;
+      /* สีข้อความ */
+      font-weight: 600;
+    }
+
+    .menu a.active svg path {
+      stroke: #fff;
+      /* เปลี่ยนสี icon เมื่อ active */
+    }
+
+    /* โลโก้ใน sidebar */
+    .logo img {
+      width: 370px;
+      /* ปรับขนาดโลโก้ได้ */
+      height: 370px;
+      object-fit: contain;
+      /* ทำให้รูปไม่บี้ */
+      border-radius: 10px;
+      /* ถ้าอยากให้มีมุมโค้งนิด ๆ */
+    }
+
+    /* โครงสร้างส่วนบนของ sidebar */
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      margin-left: 78px;
+      /* ปรับเลขได้ เช่น 10px หรือ 20px */
+      margin-top: 25px;
+    }
+
+    .sub {
+      margin-left: 90px;
+      /* ปรับเลขได้ เช่น 10px หรือ 20px */
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-wrap">
+    <aside class="sidebar card">
+      <div class="brand">
+        <div class="logo">
+          <img src="image/logo.png" alt="HealthConnect Logo">
+        </div>
+      </div>
+      <div class="sub">ผู้ป่วย</div>
+      <nav class="menu"><a href="dashboard.html"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24"
+              fill="none">
+              <path d="M3 13h8V3H3v10zM3 21h8v-6H3v6zM13 21h8V11h-8v10zM13 3v6h8V3h-8z" fill="#93BDE3" opacity="0.18" />
+            </svg></span>Dashboard</a>
+        <a href="appointment.html"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M7 10h10M7 14h10M7 6h10" stroke="#93BDE3" stroke-width="1.6" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg></span>Appointment</a>
+        <a href="ehr.html"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M9 3v2M15 3v2M7 9h10" stroke="#93BDE3" stroke-width="1.6" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg></span>EHR Page</a>
+        <a href="messages.html"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke="#93BDE3"
+                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg></span> Reminder</a>
+        <a href="profile.html"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM3 21a9 9 0 0 1 18 0" stroke="#93BDE3" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round" />
+            </svg></span>Profile</a>
+        <a href="#" id="logout-link"><span class="icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path d="M16 17l5-5-5-5M21 12H9" stroke="#93BDE3" stroke-width="1.6" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg></span>Logout</a>
+      </nav>
+      <div style="flex:1"></div>
+      <div class="h6 center"> <span id="yre"></span> </div>
+    </aside>
+
+    <main class="main">
+      <div class="profile-card">
+        <div class="profile-avatar">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+            stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M15.75 9A3.75 3.75 0 1112 5.25 3.75 3.75 0 0115.75 9zM4.5 19.5a7.5 7.5 0 0115 0v.75H4.5v-.75z" />
+          </svg>
+        </div>
+
+        <h2>บัญชีผู้ใช้</h2>
+
+        <form class="profile-form">
+          <div class="input-full">
+            <div class="input-full">
+              <label>ชื่อ-นามสกุล</label>
+              <input type="text" id="name" readonly>
+            </div>
+          </div>
+
+          <div class="input-full">
+            <div class="input-full">
+              <label>เลขบัตรประชาชน</label>
+              <input type="text" id="id_card" readonly>
+            </div>
+
+          </div>
+
+          <div class="input-full">
+            <label>ที่อยู่ปัจจุบัน</label>
+            <input type="text" id="address" readonly>
+          </div>
+
+          <div class="input-full">
+            <label>เบอร์โทร</label>
+            <input type="text" id="phone" readonly>
+          </div>
+
+          <button class="edit-btn" href=" " type="button">EDIT</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    document.getElementById('yre').textContent = new Date().getFullYear();
+
+    // โหลดข้อมูลผู้ใช้จาก LocalStorage
+    const user = JSON.parse(localStorage.getItem('hc_current_user'));
+
+    if (!user) {
+      alert("กรุณาเข้าสู่ระบบก่อน");
+      window.location.href = "index.html";
+    } else {
+      // แสดงข้อมูล
+      document.getElementById("name").value = user.name || "-";
+      document.getElementById("id_card").value = user.id_card || "-";
+      document.getElementById("address").value = user.address || "-";
+      document.getElementById("phone").value = user.phone || "-";
+    }
+
+    // ---- ฟังก์ชันสำหรับปุ่ม Edit / Save ----
+    const editBtn = document.querySelector(".edit-btn");
+    let isEditing = false;
+
+    editBtn.addEventListener("click", () => {
+      const addressInput = document.getElementById("address");
+      const phoneInput = document.getElementById("phone");
+
+      if (!isEditing) {
+        // เปลี่ยนเป็นโหมดแก้ไข
+        isEditing = true;
+        editBtn.textContent = "SAVE";
+        addressInput.removeAttribute("readonly");
+        phoneInput.removeAttribute("readonly");
+        addressInput.focus();
+      } else {
+        // เปลี่ยนกลับเป็นโหมดอ่านอย่างเดียว
+        isEditing = false;
+        editBtn.textContent = "EDIT";
+        addressInput.setAttribute("readonly", true);
+        phoneInput.setAttribute("readonly", true);
+
+        // อัปเดตข้อมูลในออบเจ็กต์ user
+        user.address = addressInput.value.trim();
+        user.phone = phoneInput.value.trim();
+
+        // เซฟกลับไปใน LocalStorage (เฉพาะ current user)
+        localStorage.setItem("hc_current_user", JSON.stringify(user));
+
+        // 🟢 อัปเดตข้อมูลใน hc_users ด้วย
+        let allUsers = JSON.parse(localStorage.getItem("hc_users")) || [];
+        const updatedUsers = allUsers.map(u => {
+          if (u.id_card === user.id_card) {
+            return user; // แทนข้อมูลเก่าด้วยข้อมูลใหม่
+          }
+          return u;
+        });
+        localStorage.setItem("hc_users", JSON.stringify(updatedUsers));
+
+        alert("บันทึกข้อมูลเรียบร้อยแล้ว ✅");
+      }
+    });
+
+    // ---- ปุ่มออกจากระบบ ----
+    document.getElementById("logout-link").addEventListener("click", e => {
+      e.preventDefault();
+      localStorage.removeItem("hc_current_user");
+      window.location.href = "index.html";
+    });
+
+    // ---- ทำให้เมนู active ----
+    const currentPage = window.location.pathname.split("/").pop();
+    const menuLinks = document.querySelectorAll(".menu a");
+
+    menuLinks.forEach(link => {
+      const href = link.getAttribute("href");
+      if (href === currentPage) {
+        link.classList.add("active");
+      }
+    });
+  </script>
+</body>
+
+</html>
